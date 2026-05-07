@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pre-Install QC Form</title>
+<style>
+  /* ---------- Base ---------- */
+  :root{
+    --bg:#ffffff;
+    --card:#F5F7FA;
+    --header:#1F3A5F;
+    --border:#D6DCE4;
+    --text:#1B2433;
+    --muted:#5C6677;
+    --focus:#3B82F6;
+    --pass:#10B981;
+    --fail:#EF4444;
+    --warn:#F59E0B;
+    --warnBg:#FEF3C7;
+    --warnBorder:#FDE68A;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;font-size:14px;line-height:1.4;}
+  a{color:#3B82F6;text-decoration:none}
+  button{font-family:inherit;cursor:pointer}
+  input,select,textarea{font-family:inherit;font-size:14px}
+  .container{max-width:1500px;margin:0 auto;padding:18px;}
+
+  /* ---------- Top bar ---------- */
+  .topbar{
+    display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;
+    background:var(--header);color:#fff;border-radius:10px;padding:14px 18px;margin-bottom:14px;
+  }
+  .topbar h1{font-size:18px;font-weight:700;margin:0;letter-spacing:.3px}
+  .topbar-fields{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .topbar-fields label{display:flex;flex-direction:column;font-size:11px;color:#cbd5e1;font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+  .topbar-fields input{
+    margin-top:3px;background:#fff;color:var(--text);border:1px solid #2a486f;border-radius:6px;padding:6px 8px;min-width:140px;
+  }
+  .badge{
+    padding:6px 14px;border-radius:999px;font-weight:700;font-size:14px;letter-spacing:.5px;color:#fff;display:inline-flex;align-items:center;gap:6px;
+  }
+  .badge.pass{background:var(--pass)}
+  .badge.fail{background:var(--fail)}
+  .badge.neutral{background:#94A3B8}
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:#fff;opacity:.9}
+
+  /* ---------- Toolbar ---------- */
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-bottom:12px;
+  }
+  .btn{
+    border:1px solid var(--border);background:#fff;color:var(--text);padding:8px 12px;border-radius:8px;font-weight:600;font-size:13px;
+    transition:all .15s;
+  }
+  .btn:hover{border-color:#9aa6b4;background:#f8fafc}
+  .btn.primary{background:var(--header);color:#fff;border-color:var(--header)}
+  .btn.primary:hover{background:#143055;border-color:#143055}
+  .btn.danger{background:#fff;color:var(--fail);border-color:#FCA5A5}
+  .btn.danger:hover{background:#FEF2F2}
+  .btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+
+  /* ---------- Grid ---------- */
+  .grid{
+    display:grid;gap:14px;
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+  @media (max-width:1100px){ .grid{ grid-template-columns:1fr; } }
+
+  /* ---------- Card ---------- */
+  .card{background:var(--card);border:1px solid var(--border);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+  .card h2{
+    margin:0;background:var(--header);color:#fff;font-size:13px;font-weight:700;padding:10px 14px;letter-spacing:.5px;text-transform:uppercase;
+  }
+  .card .subhead{
+    background:#E5EAF1;color:var(--header);font-size:12px;font-weight:700;padding:6px 14px;letter-spacing:.5px;text-transform:uppercase;border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  }
+  .card .body{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+
+  /* ---------- Field row ---------- */
+  .field{display:flex;flex-direction:column;gap:4px}
+  .field.row{flex-direction:row;align-items:center;justify-content:space-between;gap:8px}
+  .field label{font-size:12px;font-weight:600;color:#374151}
+  .field .hint{font-size:11px;color:var(--muted)}
+  .field input[type=text],
+  .field input[type=number],
+  .field input[type=date],
+  .field select{
+    border:1px solid var(--border);background:#fff;border-radius:6px;padding:7px 9px;width:100%;
+    transition:border-color .15s,box-shadow .15s;
+  }
+  .field input:focus,.field select:focus{outline:none;border-color:var(--focus);box-shadow:0 0 0 3px rgba(59,130,246,.18)}
+  .field input[disabled],.field select[disabled]{background:#EEF2F6;color:#9aa3b0;cursor:not-allowed}
+
+  .check{display:flex;align-items:center;gap:8px;padding:6px 0}
+  .check input[type=checkbox]{width:16px;height:16px;accent-color:var(--header)}
+  .check label{font-size:13px;font-weight:500;color:var(--text);cursor:pointer}
+
+  .info-icon{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;background:#cbd5e1;color:#1f2937;font-size:10px;font-weight:700;cursor:help;margin-left:4px}
+
+  .conditional{
+    overflow:hidden;
+    transition:max-height .25s ease, opacity .25s ease, margin .25s ease, padding .25s ease;
+    max-height:0;opacity:0;
+  }
+  .conditional.show{max-height:200px;opacity:1}
+
+  /* ---------- Computed + Fail panels ---------- */
+  .bottom-grid{
+    display:grid;gap:14px;margin-top:14px;
+    grid-template-columns:1fr 380px;
+  }
+  @media (max-width:1100px){ .bottom-grid{ grid-template-columns:1fr; } }
+
+  .computed-card{background:#fff;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+  .computed-card h2{margin:0;background:var(--header);color:#fff;font-size:13px;font-weight:700;padding:10px 14px;letter-spacing:.5px;text-transform:uppercase}
+  .computed-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px}
+  @media (max-width:700px){.computed-grid{grid-template-columns:1fr}}
+  .computed-item{background:#F5F7FA;border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+  .computed-item .k{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+  .computed-item .v{font-size:18px;font-weight:700;margin-top:4px;color:var(--text)}
+  .computed-item .v.pos{color:var(--pass)}
+  .computed-item .v.neg{color:var(--fail)}
+
+  .fail-panel{background:var(--warnBg);border:1px solid var(--warnBorder);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;position:sticky;top:14px;align-self:flex-start}
+  .fail-panel h2{margin:0;background:#92400E;color:#fff;font-size:13px;font-weight:700;padding:10px 14px;letter-spacing:.5px;text-transform:uppercase}
+  .fail-panel .body{padding:12px 14px}
+  .fail-panel ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+  .fail-panel li{display:flex;gap:8px;padding:8px 10px;background:#fff;border:1px solid var(--warnBorder);border-radius:6px;font-size:13px;line-height:1.4;color:#78350F}
+  .fail-panel li.warning{background:#FEFCE8;border-color:#FDE68A;color:#854D0E}
+  .fail-panel li::before{content:"⚠";font-weight:700;color:#B45309}
+  .fail-panel .empty{padding:14px;text-align:center;color:#065F46;font-weight:600;background:#D1FAE5;border:1px solid #6EE7B7;border-radius:6px}
+  .fail-panel .empty.neutral{color:#475569;background:#F1F5F9;border-color:#CBD5E1}
+
+  /* ---------- Modal (developer panel) ---------- */
+  .modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:30px 14px;overflow-y:auto}
+  .modal-overlay.show{display:flex}
+  .modal{background:#fff;border-radius:12px;max-width:920px;width:100%;box-shadow:0 25px 60px rgba(0,0,0,.25);display:flex;flex-direction:column;max-height:90vh}
+  .modal header{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--border)}
+  .modal header h3{margin:0;font-size:16px;color:var(--header)}
+  .modal .modal-body{padding:16px 18px;overflow-y:auto}
+  .modal footer{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;padding:12px 18px;border-top:1px solid var(--border);background:#F8FAFC;border-radius:0 0 12px 12px}
+
+  .config-section{margin-bottom:18px}
+  .config-section h4{margin:0 0 8px 0;font-size:13px;color:var(--header);text-transform:uppercase;letter-spacing:.5px;font-weight:700}
+  .list-editor{border:1px solid var(--border);border-radius:8px;background:#FBFCFD;padding:8px}
+  .list-row{display:flex;align-items:center;gap:6px;margin-bottom:4px}
+  .list-row input[type=text]{flex:1;border:1px solid var(--border);background:#fff;border-radius:6px;padding:6px 8px}
+  .list-row input[type=number]{width:90px;border:1px solid var(--border);background:#fff;border-radius:6px;padding:6px 8px}
+  .list-row select{border:1px solid var(--border);background:#fff;border-radius:6px;padding:6px 8px}
+  .list-row .move{color:var(--muted);background:#fff;border:1px solid var(--border);border-radius:6px;padding:4px 8px;font-size:11px}
+  .list-row .del{color:var(--fail);background:#fff;border:1px solid #FCA5A5;border-radius:6px;padding:4px 8px;font-size:11px}
+  .list-row .toggle{display:flex;align-items:center;gap:4px;font-size:12px;color:#374151}
+  .add-row-btn{margin-top:6px;background:#fff;border:1px dashed var(--border);color:var(--header);padding:6px 10px;border-radius:6px;font-weight:600;font-size:12px}
+  .add-row-btn:hover{background:#EEF2F6}
+
+  .pin-screen{display:flex;flex-direction:column;align-items:center;gap:10px;padding:30px}
+  .pin-screen input{font-size:22px;letter-spacing:8px;text-align:center;padding:10px;border:1px solid var(--border);border-radius:8px;width:160px}
+  .pin-screen .err{color:var(--fail);font-size:12px;font-weight:600;min-height:16px}
+
+  /* ---------- Footer ---------- */
+  footer.page{margin-top:18px;display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;padding:10px 4px}
+  footer.page a.dev-link{color:var(--muted);font-size:12px}
+  footer.page a.dev-link:hover{color:var(--header)}
+
+  /* ---------- Tooltips ---------- */
+  [data-tip]{position:relative}
+  [data-tip]:hover::after{
+    content:attr(data-tip);position:absolute;left:0;top:120%;background:#1F2937;color:#fff;padding:6px 8px;border-radius:6px;font-size:11px;white-space:normal;width:220px;z-index:5;box-shadow:0 4px 10px rgba(0,0,0,.2);
+  }
+
+  /* ---------- Print ---------- */
+  @media print{
+    .toolbar, .fail-panel.no-print, footer.page, .modal-overlay, .topbar .topbar-fields .clear-btn{display:none !important}
+    body{background:#fff}
+    .container{max-width:none;padding:0}
+    .topbar{background:#fff;color:#000;border:1px solid #ccc}
+    .topbar h1{color:#000}
+    .topbar-fields label{color:#444}
+    .card{break-inside:avoid;border-color:#ccc}
+    .card h2{background:#444 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .grid{grid-template-columns:repeat(2,1fr)}
+    .bottom-grid{grid-template-columns:1fr}
+    .badge{color:#000 !important;background:#fff !important;border:1px solid #000;-webkit-print-color-adjust:exact}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER BAR -->
+  <div class="topbar">
+    <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+      <h1>Pre-Install QC Form</h1>
+      <span id="qcBadge" class="badge pass"><span class="dot"></span><span id="qcBadgeText">PASS</span></span>
+    </div>
+    <div class="topbar-fields">
+      <label>QC Specialist <input type="text" id="qcSpecialist" /></label>
+      <label>QC Date <input type="date" id="qcDate" /></label>
+      <label>QC Count <input type="text" id="qcCount" /></label>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <button class="btn" id="saveDraftBtn">💾 Save Draft</button>
+    <button class="btn" id="exportFormBtn">⬇ Export Form JSON</button>
+    <button class="btn" id="printBtn">🖨 Print / PDF</button>
+    <button class="btn danger" id="clearFormBtn">✕ Clear Form</button>
+  </div>
+
+  <!-- THREE-COLUMN GRID -->
+  <div class="grid">
+    <!-- =============== LEFT: CUSTOMER / PROJECT INFO =============== -->
+    <section class="card">
+      <h2>Customer / Project Info</h2>
+      <div class="body">
+        <div class="field"><label>Customer Name</label><input type="text" data-key="customerName"/></div>
+        <div class="field"><label>Address</label><input type="text" data-key="address"/></div>
+        <div class="field"><label>State</label><select data-key="state" data-list="states"><option value=""></option></select></div>
+        <div class="field"><label>System size (kW)</label><input type="number" step="0.01" data-key="projSystemKw"/></div>
+
+        <div class="check"><input type="checkbox" id="escIncluded" data-key="escIncluded"/><label for="escIncluded">ESC Included</label></div>
+        <div class="conditional" id="escTypeWrap">
+          <div class="field"><label>ESC Type</label><select data-key="escType" data-list="escTypes"><option value=""></option></select></div>
+        </div>
+
+        <div class="field"><label>Meter Spot</label>
+          <select data-key="meterSpot"><option value=""></option><option>Yes</option><option>No</option><option>N/A</option></select>
+        </div>
+        <div class="conditional" id="meterSpotNeededWrap">
+          <div class="field"><label>Meter Spot Needed</label><select data-key="meterSpotNeeded" data-list="meterSpotNeeded"><option value=""></option></select></div>
+        </div>
+
+        <div class="field"><label>Panel Count</label><input type="number" data-key="projPanelCount"/></div>
+        <div class="field"><label>Panel Name</label><input type="text" data-key="projPanelName"/></div>
+        <div class="field"><label>Panel Manufacturer</label><input type="text" data-key="projPanelMfg"/></div>
+        <div class="field"><label>Inverter Name</label><input type="text" data-key="projInverterName"/></div>
+        <div class="field"><label>Inverter Manufacturer</label><input type="text" data-key="projInverterMfg"/></div>
+
+        <div class="check"><input type="checkbox" id="treeTrim" data-key="treeTrimProject"/><label for="treeTrim">Tree Trimming Project</label></div>
+        <div class="field"><label>Tree Trimming Photos On File?</label>
+          <select data-key="treeTrimPhotos"><option value=""></option><option>Yes</option><option>No</option><option>N/A</option></select>
+        </div>
+
+        <div class="check"><input type="checkbox" id="roofProj" data-key="roofProject"/><label for="roofProj">Roof Project</label></div>
+        <div class="conditional" id="roofWorkWrap">
+          <div class="field"><label>Roof Work Complete</label>
+            <select data-key="roofWorkComplete"><option value=""></option><option>Yes</option><option>No</option></select>
+          </div>
+        </div>
+
+        <div class="field"><label>Open Change Order?</label>
+          <select data-key="openChangeOrder"><option value=""></option><option>Yes</option><option>No</option></select>
+        </div>
+        <div class="field"><label>Project On Hold / Retention?</label>
+          <select data-key="projectOnHold"><option value=""></option><option>Yes</option><option>No</option></select>
+        </div>
+
+        <div class="check"><input type="checkbox" id="hoaReq" data-key="hoaRequired"/><label for="hoaReq">HOA Required?</label></div>
+        <div class="conditional" id="hoaApprovedWrap">
+          <div class="field"><label>HOA Approved</label>
+            <select data-key="hoaApproved"><option value=""></option><option>Yes</option><option>No</option></select>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =============== MIDDLE: SITE ELIGIBILITY + AURORA =============== -->
+    <section class="card">
+      <h2>Site Eligibility &amp; Aurora</h2>
+      <div class="subhead">Site Eligibility</div>
+      <div class="body">
+        <div class="check"><input type="checkbox" id="carport" data-key="panelsCarport"/><label for="carport">Panels on Carport</label></div>
+        <div class="check"><input type="checkbox" id="overhang" data-key="panelsOverhang"/><label for="overhang">Panels on Overhang Porch</label></div>
+        <div class="check"><input type="checkbox" id="detached" data-key="panelsDetached"/><label for="detached">Panels on Detached Structure</label></div>
+        <div class="check"><input type="checkbox" id="townhome" data-key="townhome"/><label for="townhome">Is the property a townhome</label></div>
+        <div class="conditional" id="townhomeOwnedWrap">
+          <div class="field"><label>All panels &amp; equipment on contract holder's property</label>
+            <select data-key="townhomeOwned"><option value=""></option><option>Yes</option><option>No</option><option>N/A</option></select>
+          </div>
+        </div>
+      </div>
+      <div class="subhead">Aurora</div>
+      <div class="body">
+        <div class="field"><label>Production (kWh)</label><input type="number" step="0.01" data-key="auroraProduction"/></div>
+
+        <div class="field"><label>Lidar</label>
+          <select data-key="lidar"><option value=""></option><option>Lidar On</option><option>Lidar Off</option></select>
+        </div>
+        <div class="conditional" id="lidarReasonWrap">
+          <div class="field"><label>Lidar Off Reason</label><select data-key="lidarOffReason" data-list="lidarOffReasons"><option value=""></option></select></div>
+        </div>
+
+        <div class="field"><label>Trees Drawn Accurately</label>
+          <select data-key="treesAccurate"><option value=""></option><option>Yes</option><option>No</option><option>N/A</option></select>
+        </div>
+
+        <div class="field"><label>Snow Loss %
+          <span class="info-icon" data-tip="Auto-fills from State table when state changes; still editable.">i</span>
+          </label><input type="number" step="0.001" data-key="snowLoss"/></div>
+
+        <div class="field"><label>Panel Count</label><input type="number" data-key="auroraPanelCount"/></div>
+        <div class="field"><label>Panel Name</label><input type="text" data-key="auroraPanelName"/></div>
+        <div class="field"><label>Panel Manufacturer</label><input type="text" data-key="auroraPanelMfg"/></div>
+        <div class="field"><label>Inverter Name</label><input type="text" data-key="auroraInverterName"/></div>
+        <div class="field"><label>Inverter Manufacturer</label><input type="text" data-key="auroraInverterMfg"/></div>
+
+        <div class="check"><input type="checkbox" id="auroraMatchesCad" data-key="auroraMatchesCad"/><label for="auroraMatchesCad">Aurora Matches CAD</label></div>
+      </div>
+    </section>
+
+    <!-- =============== RIGHT: LIGHTREACH / CAD / PERMIT / ICX / UB =============== -->
+    <section class="card">
+      <h2>LightReach / Contract / CAD / Permit / ICX / UB</h2>
+      <div class="subhead">LightReach / Contract</div>
+      <div class="body">
+        <div class="field"><label>Production (kWh)</label><input type="number" step="0.01" data-key="lrProduction"/></div>
+        <div class="field"><label>Contract Type</label><select data-key="contractType" data-list="contractTypes"><option value=""></option></select></div>
+        <div class="field"><label>NTP Approved</label>
+          <select data-key="ntpApproved"><option value=""></option><option>Yes</option><option>No</option></select>
+        </div>
+        <div class="check"><input type="checkbox" id="adminStip" data-key="adminStip"/><label for="adminStip">Admin Stip</label></div>
+        <div class="check"><input type="checkbox" id="secAdminStip" data-key="secondaryAdminStip"/><label for="secAdminStip">Secondary Admin Stip</label></div>
+        <div class="check"><input type="checkbox" id="compStip" data-key="complianceStip"/><label for="compStip">Compliance Stip</label></div>
+        <div class="field"><label>Account ID</label><input type="text" data-key="accountId"/></div>
+        <div class="field"><label>Solar-Only Rate ($/kWh)</label><input type="number" step="0.0001" data-key="solarRate"/></div>
+        <div class="field"><label>System size (kW)</label><input type="number" step="0.01" data-key="lrSystemKw"/></div>
+        <div class="check"><input type="checkbox" id="elecUpgrade" data-key="elecUpgrade"/><label for="elecUpgrade">Electrical Upgrade Included</label></div>
+        <div class="check"><input type="checkbox" id="batteryIncl" data-key="batteryIncluded"/><label for="batteryIncl">Battery Included</label></div>
+      </div>
+      <div class="subhead">CAD</div>
+      <div class="body">
+        <div class="field"><label>Engineering Status</label><select data-key="engineeringStatus" data-list="engineeringStatus"><option value=""></option></select></div>
+        <div class="field"><label>Revision Pending?</label>
+          <select data-key="revisionPending"><option value=""></option><option>No</option><option>Yes</option></select>
+        </div>
+        <div class="field"><label>System size (kW)</label><input type="number" step="0.01" data-key="cadSystemKw"/></div>
+        <div class="field"><label>Panel Count</label><input type="number" data-key="cadPanelCount"/></div>
+        <div class="field"><label>Panel Name</label><input type="text" data-key="cadPanelName"/></div>
+        <div class="field"><label>Panel Manufacturer</label><input type="text" data-key="cadPanelMfg"/></div>
+        <div class="field"><label>Inverter Name</label><input type="text" data-key="cadInverterName"/></div>
+        <div class="field"><label>Inverter Manufacturer</label><input type="text" data-key="cadInverterMfg"/></div>
+        <div class="field"><label>Planset Layout Matches Aurora</label>
+          <select data-key="plansetLayoutMatches"><option value=""></option><option>Yes</option><option>No</option></select>
+        </div>
+        <div class="field"><label>Planset Equipment Matches Aurora</label>
+          <select data-key="plansetEquipmentMatches"><option value=""></option><option>Yes</option><option>No</option></select>
+        </div>
+        <div class="check"><input type="checkbox" id="latestPlanset" data-key="latestPlansetOnFile"/><label for="latestPlanset">Latest Planset on File?</label></div>
+      </div>
+      <div class="subhead">Permit</div>
+      <div class="body">
+        <div class="field"><label>Permit Status</label><select data-key="permitStatus" data-list="permitStatus"><option value=""></option></select></div>
+        <div class="field"><label>Permit On File?</label>
+          <select data-key="permitOnFile"><option value=""></option><option>Yes</option><option>No</option></select>
+        </div>
+      </div>
+      <div class="subhead">ICX</div>
+      <div class="body">
+        <div class="field"><label>Utility</label><select data-key="utility" id="utilityField"><option value=""></option></select></div>
+        <div class="field"><label>Is Prelim Required?
+          <span class="info-icon" data-tip="Auto-suggested from utility table; still editable.">i</span>
+          </label>
+          <select data-key="prelimRequired"><option value=""></option><option>Yes</option><option>No</option></select>
+        </div>
+        <div class="field"><label>Interconnection Status</label><select data-key="interconnectionStatus" data-list="interconnectionStatus"><option value=""></option></select></div>
+      </div>
+      <div class="subhead">UB</div>
+      <div class="body">
+        <div class="field"><label>UB on file?</label>
+          <select data-key="ubOnFile"><option value=""></option><option>Yes</option><option>No</option></select>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM: COMPUTED FIELDS + FAIL PANEL -->
+  <div class="bottom-grid">
+    <div class="computed-card">
+      <h2>Computed Fields</h2>
+      <div class="computed-grid">
+        <div class="computed-item"><div class="k">Production Difference %</div><div class="v" id="cf_prodDiff">—</div></div>
+        <div class="computed-item"><div class="k">Production Change Order Needed?</div><div class="v" id="cf_prodCo">—</div></div>
+        <div class="computed-item"><div class="k">kW Difference (Lease only)</div><div class="v" id="cf_kwDiff">—</div></div>
+        <div class="computed-item"><div class="k">System Size Change Order Needed?</div><div class="v" id="cf_kwCo">—</div></div>
+        <div class="computed-item" style="grid-column:1/-1"><div class="k">Aurora Total System Loss</div><div class="v" id="cf_totalLoss">—</div></div>
+      </div>
+    </div>
+    <aside class="fail-panel">
+      <h2 id="failPanelTitle">QC Status — PASS</h2>
+      <div class="body" id="failPanelBody">
+        <div class="empty">All checks passed ✓</div>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="page">
+    <span>v1.0 · Pre-Install QC Form</span>
+    <a href="#" class="dev-link" id="devLink">⚙️ Developer</a>
+  </footer>
+</div>
+
+<!-- ============ DEVELOPER MODAL ============ -->
+<div class="modal-overlay" id="devModal">
+  <div class="modal">
+    <header>
+      <h3>⚙️ Developer Configuration</h3>
+      <button class="btn ghost" id="devCloseBtn">✕</button>
+    </header>
+    <div class="modal-body" id="devModalBody">
+      <!-- pin screen by default -->
+      <div class="pin-screen" id="pinScreen">
+        <div style="font-weight:700;color:var(--header)">Enter 4-digit PIN</div>
+        <input type="password" id="pinInput" maxlength="4" inputmode="numeric" autocomplete="off"/>
+        <div class="err" id="pinErr"></div>
+        <button class="btn primary" id="pinSubmit">Unlock</button>
+      </div>
+      <div id="devContent" style="display:none"></div>
+    </div>
+    <footer id="devFooter" style="display:none">
+      <button class="btn" id="devImportBtn">📂 Import JSON</button>
+      <input type="file" id="devImportFile" accept="application/json" style="display:none"/>
+      <button class="btn" id="devExportBtn">⬇ Export JSON</button>
+      <button class="btn danger" id="devResetBtn">↺ Reset to Defaults</button>
+      <button class="btn primary" id="devSaveBtn">💾 Save Changes</button>
+      <button class="btn" id="devCloseBtn2">Close</button>
+    </footer>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   DEFAULT_CONFIG (baked-in defaults — paste exported JSON
+   here to update for everyone).  Default Developer PIN: 1234
+   Change DEV_PIN below to override.
+   ========================================================= */
+const DEV_PIN = "1234";
+
+const DEFAULT_CONFIG = {
+  states: ["Delaware","Florida","Georgia","Iowa","Illinois","Maryland","Michigan","Pennsylvania","Texas","Virginia"],
+  escTypes: ["Load Relocation","Main Panel Upgrade","Meter Relocation","Meter Pull","Junction Box Tap","SEC Uprate","Sub Panel Upgrade","Heavy Up","Main Breaker Enclosure","Derate","Redirected Loads","Riser Swap"],
+  meterSpotNeeded: ["N/A","Pending Submission","Pending Site Visit","Pending Utility SOW","Pending Adder SOW","SOW Confirmed","Pending Cutover","Cutover Scheduled","Completed"],
+  engineeringStatus: ["Planset Requested","Planset Approved","PE Stamp Approved","Revision Needed","Revision in Progress","Revision Approved"],
+  permitStatus: ["Pending Submission","Permitting Blocker","Mailed to AHJ","Submitted","Correction Submitted","Approved","Approved Pickup Needed","Received","Not Required","Rejected","Pending Revision","Pending Rev Submission","Revision Submitted","Revision Approved","Cancelled"],
+  interconnectionStatus: ["UB Verified","App Drafted","Ready to Submit","Pending Prep","FPL Invite Sent","Prelim Submitted","Customer Auth Needed","Sent for Signature","Customer Signed","Prelim Submission Block","Level 2 Submitted","Prelim Rejected","Ready for Resubmission","Prelim Approved"],
+  contractTypes: ["Lease","PPA","Loan"],
+  lidarOffReasons: ["Lidar Inaccurate","Tree Removal","Other","N/A"],
+  utilities: [
+    {name:"Clay Electric COOP",state:"Florida",prelimRequired:false},
+    {name:"Duke Energy",state:"Florida",prelimRequired:false},
+    {name:"Florida Power and Light (FPL)",state:"Florida",prelimRequired:true},
+    {name:"Gainesville Regional Utilities (GRU)",state:"Florida",prelimRequired:true},
+    {name:"Jackson Electric Authority (JEA)",state:"Florida",prelimRequired:true},
+    {name:"Kissimmee Utility Authority (KUA)",state:"Florida",prelimRequired:false},
+    {name:"New Smyrna Beach (NSBU)",state:"Florida",prelimRequired:true},
+    {name:"Peaceriver (PRECO)",state:"Florida",prelimRequired:false},
+    {name:"Tampa Electric (TECO)",state:"Florida",prelimRequired:false},
+    {name:"Withlacoochee River Electric (WREC)",state:"Florida",prelimRequired:true},
+    {name:"GA Power",state:"Georgia",prelimRequired:true},
+    {name:"Flint Energies",state:"Georgia",prelimRequired:true},
+    {name:"Jackson EMC",state:"Georgia",prelimRequired:true},
+    {name:"Oconee EMC",state:"Georgia",prelimRequired:true},
+    {name:"Walton EMC",state:"Georgia",prelimRequired:false},
+    {name:"Commonwealth Edison (ComEd)",state:"Illinois",prelimRequired:true},
+    {name:"Ameren Illinois",state:"Illinois",prelimRequired:true},
+    {name:"Mt. Carmel Public Utility Co.",state:"Illinois",prelimRequired:true},
+    {name:"MidAmerican Energy",state:"Illinois",prelimRequired:true},
+    {name:"Homefield Energy (REP for Ameren)",state:"Illinois",prelimRequired:true},
+    {name:"Clinton County Electric Cooperative",state:"Illinois",prelimRequired:true},
+    {name:"Homefield Energy (REP for ComEd)",state:"Illinois",prelimRequired:true},
+    {name:"NRG Illinois (REP for Ameren or ComEd)",state:"Illinois",prelimRequired:true},
+    {name:"Alliant",state:"Iowa",prelimRequired:true},
+    {name:"Pella",state:"Iowa",prelimRequired:true},
+    {name:"Corridor Energy Cooperative (Previously Linn County REC)",state:"Iowa",prelimRequired:true},
+    {name:"MidAmerican Energy",state:"Iowa",prelimRequired:true},
+    {name:"Evergy Kansas",state:"Kansas",prelimRequired:true},
+    {name:"Baltimore Gas & Electric Company (BGE)",state:"Maryland",prelimRequired:true},
+    {name:"A&N Electric Cooperative's (ANEC)",state:"Maryland",prelimRequired:true},
+    {name:"Choptank Electric Cooperative",state:"Maryland",prelimRequired:true},
+    {name:"Delmarva Power & Light",state:"Maryland",prelimRequired:true},
+    {name:"Potomac Electric Power Company (PEPCO)",state:"Maryland",prelimRequired:true},
+    {name:"Southern Maryland Electric Cooperative (SMECO)",state:"Maryland",prelimRequired:true},
+    {name:"Potomac Edison",state:"Maryland",prelimRequired:true},
+    {name:"Cleco Power",state:"Louisiana",prelimRequired:true},
+    {name:"Entergy Louisiana",state:"Louisiana",prelimRequired:true},
+    {name:"Dixie Electric Membership (DEMCO)",state:"Louisiana",prelimRequired:true},
+    {name:"Entergy New Orleans",state:"Louisiana",prelimRequired:true},
+    {name:"AEP Indiana Michigan Power",state:"Michigan",prelimRequired:true},
+    {name:"Consumers Energy",state:"Michigan",prelimRequired:true},
+    {name:"DTE Energy",state:"Michigan",prelimRequired:true},
+    {name:"Wyandotte Municipal Services",state:"Michigan",prelimRequired:true},
+    {name:"Great Lakes Energy Coop",state:"Michigan",prelimRequired:true},
+    {name:"Alpena Power Company",state:"Michigan",prelimRequired:true},
+    {name:"Upper Peninsula Power Company",state:"Michigan",prelimRequired:true},
+    {name:"Upper Michigan Energy Resources Corporation",state:"Michigan",prelimRequired:true},
+    {name:"Cloverland Electric Cooperative",state:"Michigan",prelimRequired:true},
+    {name:"Coast Electric",state:"Mississippi",prelimRequired:true},
+    {name:"Entergy Mississippi",state:"Mississippi",prelimRequired:true},
+    {name:"Mississippi Power",state:"Mississippi",prelimRequired:true},
+    {name:"Singing River Electric",state:"Mississippi",prelimRequired:true},
+    {name:"East Mississippi Electric Power Association",state:"Mississippi",prelimRequired:true},
+    {name:"Ameren",state:"Missouri",prelimRequired:true},
+    {name:"Callaway Electric Cooperative",state:"Missouri",prelimRequired:true},
+    {name:"CenterPoint",state:"Texas",prelimRequired:true},
+    {name:"AEP/SWEPCO",state:"Texas",prelimRequired:true},
+    {name:"Entergy Texas",state:"Texas",prelimRequired:true},
+    {name:"Oncor",state:"Texas",prelimRequired:true},
+    {name:"Texas New Mexico Power (TNMP)",state:"Texas",prelimRequired:true},
+    {name:"Lubbock Power & Light (LPL)",state:"Texas",prelimRequired:true},
+    {name:"XCEL Energy",state:"Texas",prelimRequired:true},
+    {name:"South Plains Electric Coop",state:"Texas",prelimRequired:true},
+    {name:"PPL Electric Utilities",state:"Pennsylvania",prelimRequired:true},
+    {name:"Philadelphia Electric Company (PECO)",state:"Pennsylvania",prelimRequired:false},
+    {name:"Metropolitan Edison Co",state:"Pennsylvania",prelimRequired:true},
+    {name:"Penn Power",state:"Pennsylvania",prelimRequired:true},
+    {name:"Pennsylvania Electric Company (Penelec)",state:"Pennsylvania",prelimRequired:true},
+    {name:"West Penn Power",state:"Pennsylvania",prelimRequired:true},
+    {name:"Duquesne Light Company",state:"Pennsylvania",prelimRequired:true},
+    {name:"Dominion Energy",state:"Virginia",prelimRequired:true},
+    {name:"Appalachian Power (APCo)",state:"Virginia",prelimRequired:true}
+  ],
+  auroraLoss: [
+    {state:"Delaware",snowLoss:0.02,totalSystemLoss:0.105},
+    {state:"Florida",snowLoss:0.00,totalSystemLoss:0.091},
+    {state:"Georgia",snowLoss:0.00,totalSystemLoss:0.091},
+    {state:"Iowa",snowLoss:0.04,totalSystemLoss:0.123},
+    {state:"Illinois",snowLoss:0.04,totalSystemLoss:0.123},
+    {state:"Maryland",snowLoss:0.02,totalSystemLoss:0.105},
+    {state:"Michigan",snowLoss:0.07,totalSystemLoss:0.151},
+    {state:"Pennsylvania",snowLoss:0.04,totalSystemLoss:0.123},
+    {state:"Texas",snowLoss:0.00,totalSystemLoss:0.091},
+    {state:"Virginia",snowLoss:0.00,totalSystemLoss:0.091}
+  ],
+  failMessages: {
+    treeTrim: "Tree Trimming photos not on file - Can't Proceed with Install Scheduling! Create task for PM",
+    roof: "Roof work not complete - Can't Proceed with Install Scheduling! Create task for PM",
+    openCO: "Open Change Order - Can't Proceed with Install Scheduling! Create task for PM",
+    onHold: "Project on Hold / Retention - Can't Proceed with Install Scheduling! Create task for PM",
+    hoa: "HOA not Approved - Can't Proceed with Install Scheduling! Create task for PM",
+    prelim: "Prelim Blocker - Can't proceed with install! Create a task for PM for Prelim Blocker",
+    prodCO: "Production Change Order Needed - Can't Proceed with Install Scheduling! Get with PM to process a Change Order",
+    sizeCO: "System Size Change Order - Can't Proceed with Install Scheduling! Get with PM to process a Change Order",
+    carport: "Panels on Carport - Design DQ! Not allowed by LightReach. Get with SSR and PM to generate a new design",
+    overhang: "Panels on Overhang Porch - Design DQ! Not allowed by LightReach. Get with SSR and PM to generate a new design",
+    townhome: "Townhome Design Violation - Design DQ! Not allowed by LightReach. Get with SSR and PM to generate new design",
+    ntp: "No NTP - Can't Proceed with Install Scheduling! Get with PM",
+    adminStip: "Admin Stip - Can't Proceed with Install Scheduling! Get with PM",
+    welcomeStip: "Welcome Call Stip - Can't Proceed with Install Scheduling! Get with PM",
+    compStip: "Compliance Stip - Can't Proceed with Install Scheduling! Get with PM",
+    shading: "Aurora Shading Inaccurate - Get with SSR to review and correct design",
+    meterSpot: "Meter Spot Needed - {status}",
+    ub: "Create task for PM for Missing UB",
+    elecDisc: "Electrical Upgrade Discrepancy - Create task for PM to verify if added removal change order is required",
+    revInProgress: "Revision in Progress - Make sure permit status is approved"
+  }
+};
+
+/* =========================================================
+   STATE
+   ========================================================= */
+let CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+const FORM_KEYS = []; // discovered from DOM
+
+function loadConfig(){
+  try{
+    const raw = localStorage.getItem("qc_form_config");
+    if(raw){
+      const saved = JSON.parse(raw);
+      CONFIG = mergeConfig(DEFAULT_CONFIG, saved);
+    } else {
+      CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    }
+  }catch(e){ console.warn("config load failed", e); CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG)); }
+}
+function saveConfig(){ localStorage.setItem("qc_form_config", JSON.stringify(CONFIG)); }
+function mergeConfig(base, over){
+  const out = JSON.parse(JSON.stringify(base));
+  for(const k in over){ if(over[k]!==undefined) out[k] = over[k]; }
+  // ensure failMessages keys retained from base
+  out.failMessages = Object.assign({}, base.failMessages, over.failMessages||{});
+  return out;
+}
+
+/* =========================================================
+   DROPDOWN POPULATION
+   ========================================================= */
+function populateDropdowns(){
+  document.querySelectorAll("select[data-list]").forEach(sel=>{
+    const list = sel.getAttribute("data-list");
+    const cur = sel.value;
+    const items = CONFIG[list] || [];
+    sel.innerHTML = '<option value=""></option>' + items.map(v=>`<option>${escapeHtml(v)}</option>`).join("");
+    if(items.includes(cur)) sel.value = cur;
+  });
+  populateUtilityDropdown();
+}
+function populateUtilityDropdown(){
+  const sel = document.getElementById("utilityField");
+  if(!sel) return;
+  const cur = sel.value;
+  const stateSel = document.querySelector('[data-key="state"]');
+  const state = stateSel ? stateSel.value : "";
+  const list = (CONFIG.utilities||[]).filter(u=>!state || u.state===state);
+  sel.innerHTML = '<option value=""></option>' + list.map(u=>`<option>${escapeHtml(u.name)}</option>`).join("");
+  if(list.some(u=>u.name===cur)) sel.value = cur;
+}
+function escapeHtml(s){return String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+
+/* =========================================================
+   FORM STATE READ
+   ========================================================= */
+function val(key){
+  const el = document.querySelector(`[data-key="${key}"]`);
+  if(!el) return null;
+  if(el.type==="checkbox") return el.checked;
+  if(el.type==="number") return el.value===""?null:Number(el.value);
+  return el.value;
+}
+function readForm(){
+  const o = {};
+  document.querySelectorAll("[data-key]").forEach(el=>{
+    const k = el.getAttribute("data-key");
+    o[k] = el.type==="checkbox" ? el.checked : el.value;
+  });
+  o.qcSpecialist = document.getElementById("qcSpecialist").value;
+  o.qcDate = document.getElementById("qcDate").value;
+  o.qcCount = document.getElementById("qcCount").value;
+  return o;
+}
+function applyForm(o){
+  document.querySelectorAll("[data-key]").forEach(el=>{
+    const k = el.getAttribute("data-key");
+    if(!(k in o)) return;
+    if(el.type==="checkbox") el.checked = !!o[k];
+    else el.value = o[k]==null?"":o[k];
+  });
+  if(o.qcSpecialist!=null) document.getElementById("qcSpecialist").value = o.qcSpecialist;
+  if(o.qcDate!=null) document.getElementById("qcDate").value = o.qcDate;
+  if(o.qcCount!=null) document.getElementById("qcCount").value = o.qcCount;
+}
+function clearForm(){
+  document.querySelectorAll("[data-key]").forEach(el=>{
+    if(el.type==="checkbox") el.checked = false;
+    else el.value = "";
+  });
+  document.getElementById("qcSpecialist").value = "";
+  document.getElementById("qcCount").value = "";
+  document.getElementById("qcDate").value = todayIso();
+  recomputeAll();
+}
+
+/* =========================================================
+   CONDITIONAL VISIBILITY
+   ========================================================= */
+function toggleConditional(id, show){
+  const el = document.getElementById(id);
+  if(!el) return;
+  if(show) el.classList.add("show"); else el.classList.remove("show");
+  // also disable inputs inside if hidden
+  el.querySelectorAll("input,select").forEach(i=>{ i.disabled = !show; if(!show){ if(i.type==="checkbox") i.checked=false; else i.value=""; } });
+}
+function updateConditionals(){
+  toggleConditional("escTypeWrap", !!val("escIncluded"));
+  toggleConditional("meterSpotNeededWrap", val("meterSpot")==="Yes");
+  toggleConditional("roofWorkWrap", !!val("roofProject"));
+  toggleConditional("hoaApprovedWrap", !!val("hoaRequired"));
+  toggleConditional("townhomeOwnedWrap", !!val("townhome"));
+  toggleConditional("lidarReasonWrap", val("lidar")==="Lidar Off");
+}
+
+/* =========================================================
+   COMPUTED FIELDS
+   ========================================================= */
+function fmtPct(n){ if(n==null||isNaN(n)) return "—"; return (n*100).toFixed(2)+"%"; }
+function recomputeAll(){
+  updateConditionals();
+
+  // Production diff
+  const aP = val("auroraProduction");
+  const lP = val("lrProduction");
+  let prodDiff = null;
+  if(aP!=null && lP!=null && lP!==0) prodDiff = (aP - lP)/lP;
+  const prodDiffEl = document.getElementById("cf_prodDiff");
+  prodDiffEl.textContent = fmtPct(prodDiff);
+  prodDiffEl.className = "v " + (prodDiff==null?"":(prodDiff<0?"neg":"pos"));
+
+  let prodCo = "—";
+  if(prodDiff!=null) prodCo = (prodDiff < -0.05 || prodDiff > 0.10) ? "Yes" : "No";
+  const prodCoEl = document.getElementById("cf_prodCo");
+  prodCoEl.textContent = prodCo;
+  prodCoEl.className = "v " + (prodCo==="Yes"?"neg":(prodCo==="No"?"pos":""));
+
+  // kW diff (Lease only)
+  const ct = val("contractType");
+  const lkw = val("lrSystemKw");
+  const akw = val("projSystemKw"); // Aurora panel context — using project system kW (Aurora-side kW)
+  // Spec says (LR_kW - Aurora_kW)/LR_kW; Aurora kW comes from middle column system size
+  // But middle column has no explicit kW field — use cadSystemKw? Spec lists Aurora has Panel Count etc but no kW.
+  // Per spec: Aurora kW is the project system size. We'll use projSystemKw as Aurora kW substitute.
+  let kwDiff = null;
+  if(ct==="Lease" && lkw!=null && akw!=null && lkw!==0) kwDiff = (lkw - akw)/lkw;
+  const kwDiffEl = document.getElementById("cf_kwDiff");
+  kwDiffEl.textContent = ct==="Lease" ? fmtPct(kwDiff) : "N/A (Lease only)";
+  kwDiffEl.className = "v " + (kwDiff==null?"":(kwDiff<0?"neg":"pos"));
+
+  let kwCo = "N/A";
+  if(ct==="Lease" && kwDiff!=null) kwCo = (kwDiff < -0.05 || kwDiff > 0.10) ? "Yes" : "No";
+  const kwCoEl = document.getElementById("cf_kwCo");
+  kwCoEl.textContent = kwCo;
+  kwCoEl.className = "v " + (kwCo==="Yes"?"neg":(kwCo==="No"?"pos":""));
+
+  // Total system loss from state
+  const state = val("state");
+  const row = (CONFIG.auroraLoss||[]).find(r=>r.state===state);
+  const total = row ? row.totalSystemLoss : null;
+  const totEl = document.getElementById("cf_totalLoss");
+  totEl.textContent = total==null?"—":(total*100).toFixed(2)+"%";
+
+  // Fail rules
+  computeFailReasons({prodCo, kwCo});
+}
+
+/* =========================================================
+   FAIL RULES
+   ========================================================= */
+function computeFailReasons(ctx){
+  const fails = [];
+  const warnings = [];
+  const m = CONFIG.failMessages;
+
+  if(val("treeTrimProject") && val("treeTrimPhotos")==="No") fails.push(m.treeTrim);
+  if(val("roofProject") && val("roofWorkComplete")==="No") fails.push(m.roof);
+  if(val("openChangeOrder")==="Yes") fails.push(m.openCO);
+  if(val("projectOnHold")==="Yes") fails.push(m.onHold);
+  if(val("hoaRequired") && val("hoaApproved")==="No") fails.push(m.hoa);
+  if(val("prelimRequired")==="Yes" && val("interconnectionStatus") && val("interconnectionStatus")!=="Prelim Approved") fails.push(m.prelim);
+  if(ctx.prodCo==="Yes") fails.push(m.prodCO);
+  if(ctx.kwCo==="Yes") fails.push(m.sizeCO);
+  if(val("panelsCarport")) fails.push(m.carport);
+  if(val("panelsOverhang")) fails.push(m.overhang);
+  if(val("townhome") && val("townhomeOwned")==="No") fails.push(m.townhome);
+  if(val("ntpApproved")==="No") fails.push(m.ntp);
+  if(val("adminStip")) fails.push(m.adminStip);
+  if(val("secondaryAdminStip")) fails.push(m.welcomeStip);
+  if(val("complianceStip")) fails.push(m.compStip);
+  if(val("lidar")==="Lidar Off" && val("treesAccurate")==="No") fails.push(m.shading);
+
+  const meterStat = val("meterSpotNeeded");
+  if(val("meterSpot")==="Yes" && ["Pending Submission","Pending Site Visit","Pending Utility SOW","Pending Adder SOW"].includes(meterStat)){
+    fails.push(m.meterSpot.replace("{status}", meterStat));
+  }
+
+  if(val("ubOnFile")==="No") fails.push(m.ub);
+  if(val("escIncluded")===false && val("elecUpgrade")===true) fails.push(m.elecDisc);
+
+  // Warning (rule 20)
+  if(val("engineeringStatus")==="Revision in Progress") warnings.push(m.revInProgress);
+
+  renderFailPanel(fails, warnings);
+}
+
+function isFormBlank(){
+  const inputs = document.querySelectorAll("[data-key]");
+  for(const el of inputs){
+    if(el.type==="checkbox"){ if(el.checked) return false; }
+    else if(el.value!=null && el.value!=="") return false;
+  }
+  // header fields (date is auto-set so we ignore it)
+  if((document.getElementById("qcSpecialist").value||"").trim()!=="") return false;
+  if((document.getElementById("qcCount").value||"").trim()!=="") return false;
+  return true;
+}
+
+function renderFailPanel(fails, warnings){
+  const body = document.getElementById("failPanelBody");
+  const title = document.getElementById("failPanelTitle");
+  const badge = document.getElementById("qcBadge");
+  const badgeText = document.getElementById("qcBadgeText");
+  badge.classList.remove("pass","fail","neutral");
+
+  if(fails.length===0 && isFormBlank()){
+    badge.classList.add("neutral");
+    badgeText.textContent = "PENDING";
+    title.textContent = "QC Status — Pending";
+    body.innerHTML = '<div class="empty neutral">Fill out the form to evaluate QC</div>';
+    return;
+  }
+
+  if(fails.length===0){
+    badge.classList.add("pass");
+    badgeText.textContent = "PASS";
+    title.textContent = "QC Status — PASS";
+    let html = '<div class="empty">All checks passed ✓</div>';
+    if(warnings.length){
+      html += '<ul style="margin-top:10px">' + warnings.map(w=>`<li class="warning">${escapeHtml(w)}</li>`).join("") + "</ul>";
+    }
+    body.innerHTML = html;
+  } else {
+    badge.classList.add("fail");
+    badgeText.textContent = "FAIL";
+    title.textContent = `QC Status — FAIL (${fails.length})`;
+    let html = '<ul>' + fails.map(f=>`<li>${escapeHtml(f)}</li>`).join("");
+    html += warnings.map(w=>`<li class="warning">${escapeHtml(w)}</li>`).join("") + "</ul>";
+    body.innerHTML = html;
+  }
+}
+
+/* =========================================================
+   UTILITIES + SNOW LOSS AUTO-FILL
+   ========================================================= */
+function onStateChange(){
+  populateUtilityDropdown();
+  // Auto-fill snow loss from state
+  const state = val("state");
+  const row = (CONFIG.auroraLoss||[]).find(r=>r.state===state);
+  if(row){
+    const sl = document.querySelector('[data-key="snowLoss"]');
+    if(sl) sl.value = row.snowLoss;
+  }
+  recomputeAll();
+}
+function onUtilityChange(){
+  const u = val("utility");
+  const row = (CONFIG.utilities||[]).find(x=>x.name===u);
+  if(row){
+    const sel = document.querySelector('[data-key="prelimRequired"]');
+    if(sel) sel.value = row.prelimRequired ? "Yes" : "No";
+  }
+  recomputeAll();
+}
+
+/* =========================================================
+   DRAFT (auto-load + save)
+   ========================================================= */
+function saveDraft(){
+  localStorage.setItem("qc_form_draft", JSON.stringify(readForm()));
+  flash("Draft saved.");
+}
+function tryResumeDraft(){
+  const raw = localStorage.getItem("qc_form_draft");
+  if(!raw) return;
+  if(confirm("Resume your in-progress QC?")) {
+    try{ applyForm(JSON.parse(raw)); }catch(e){}
+    recomputeAll();
+  } else {
+    localStorage.removeItem("qc_form_draft");
+  }
+}
+function exportFormJson(){
+  const data = readForm();
+  download(JSON.stringify(data,null,2), "qc_form_data.json", "application/json");
+}
+function download(text, name, mime){
+  const blob = new Blob([text], {type: mime||"text/plain"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 1000);
+}
+function flash(msg){
+  const div = document.createElement("div");
+  div.textContent = msg;
+  div.style.cssText = "position:fixed;bottom:24px;right:24px;background:#1F3A5F;color:#fff;padding:10px 14px;border-radius:8px;font-size:13px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.2);z-index:100";
+  document.body.appendChild(div);
+  setTimeout(()=>{div.style.opacity="0";div.style.transition="opacity .4s"},1500);
+  setTimeout(()=>div.remove(),2000);
+}
+
+/* =========================================================
+   DEVELOPER MODAL
+   ========================================================= */
+function openDevModal(){
+  document.getElementById("devModal").classList.add("show");
+  document.getElementById("pinScreen").style.display = "flex";
+  document.getElementById("devContent").style.display = "none";
+  document.getElementById("devFooter").style.display = "none";
+  document.getElementById("pinInput").value = "";
+  document.getElementById("pinErr").textContent = "";
+  setTimeout(()=>document.getElementById("pinInput").focus(),50);
+}
+function closeDevModal(){ document.getElementById("devModal").classList.remove("show"); }
+function unlockDev(){
+  const v = document.getElementById("pinInput").value;
+  if(v===DEV_PIN){
+    document.getElementById("pinScreen").style.display = "none";
+    document.getElementById("devContent").style.display = "block";
+    document.getElementById("devFooter").style.display = "flex";
+    renderDevContent();
+  } else {
+    document.getElementById("pinErr").textContent = "Incorrect PIN.";
+  }
+}
+
+let DEV_DRAFT = null;
+function renderDevContent(){
+  DEV_DRAFT = JSON.parse(JSON.stringify(CONFIG));
+  const c = document.getElementById("devContent");
+  c.innerHTML = "";
+  c.appendChild(simpleListEditor("States", "states"));
+  c.appendChild(simpleListEditor("ESC Types", "escTypes"));
+  c.appendChild(simpleListEditor("Meter Spot Needed", "meterSpotNeeded"));
+  c.appendChild(simpleListEditor("Engineering Statuses", "engineeringStatus"));
+  c.appendChild(simpleListEditor("Permit Statuses", "permitStatus"));
+  c.appendChild(simpleListEditor("Interconnection Statuses", "interconnectionStatus"));
+  c.appendChild(simpleListEditor("Contract Types", "contractTypes"));
+  c.appendChild(simpleListEditor("Lidar Off Reasons", "lidarOffReasons"));
+  c.appendChild(utilityEditor());
+  c.appendChild(auroraLossEditor());
+  c.appendChild(failMessagesEditor());
+}
+
+function makeSection(title){
+  const sec = document.createElement("div");
+  sec.className = "config-section";
+  const h = document.createElement("h4");
+  h.textContent = title;
+  sec.appendChild(h);
+  return sec;
+}
+
+function simpleListEditor(title, key){
+  const sec = makeSection(title);
+  const wrap = document.createElement("div");
+  wrap.className = "list-editor";
+  function render(){
+    wrap.innerHTML = "";
+    (DEV_DRAFT[key]||[]).forEach((item,idx)=>{
+      const row = document.createElement("div");
+      row.className = "list-row";
+      const inp = document.createElement("input");
+      inp.type = "text"; inp.value = item;
+      inp.oninput = ()=>{ DEV_DRAFT[key][idx] = inp.value; };
+      row.appendChild(inp);
+      row.appendChild(mkBtn("↑","move",()=>{ if(idx>0){ const a=DEV_DRAFT[key]; [a[idx-1],a[idx]]=[a[idx],a[idx-1]]; render(); } }));
+      row.appendChild(mkBtn("↓","move",()=>{ const a=DEV_DRAFT[key]; if(idx<a.length-1){ [a[idx+1],a[idx]]=[a[idx],a[idx+1]]; render(); } }));
+      row.appendChild(mkBtn("✕","del",()=>{ DEV_DRAFT[key].splice(idx,1); render(); }));
+      wrap.appendChild(row);
+    });
+    const add = document.createElement("button");
+    add.className = "add-row-btn"; add.textContent = "+ Add row";
+    add.onclick = ()=>{ DEV_DRAFT[key].push(""); render(); wrap.querySelector("input:last-of-type")?.focus(); };
+    wrap.appendChild(add);
+  }
+  render();
+  sec.appendChild(wrap);
+  return sec;
+}
+
+function mkBtn(label, cls, onclick){
+  const b = document.createElement("button");
+  b.className = cls; b.textContent = label; b.onclick = onclick;
+  return b;
+}
+
+function utilityEditor(){
+  const sec = makeSection("Utilities (utility name + state + prelim required)");
+  const wrap = document.createElement("div"); wrap.className="list-editor";
+  function render(){
+    wrap.innerHTML = "";
+    (DEV_DRAFT.utilities||[]).forEach((u,idx)=>{
+      const row = document.createElement("div"); row.className="list-row";
+      const name = document.createElement("input"); name.type="text"; name.value=u.name||""; name.placeholder="Utility name";
+      name.oninput = ()=>{ DEV_DRAFT.utilities[idx].name = name.value; };
+      const state = document.createElement("select");
+      state.innerHTML = '<option value=""></option>' + (DEV_DRAFT.states||[]).map(s=>`<option ${s===u.state?"selected":""}>${escapeHtml(s)}</option>`).join("");
+      // also allow custom state values (Kansas/Louisiana/Mississippi/Missouri appear in defaults but not states list)
+      const allStates = Array.from(new Set([...(DEV_DRAFT.states||[]), ...DEV_DRAFT.utilities.map(x=>x.state).filter(Boolean)]));
+      state.innerHTML = '<option value=""></option>' + allStates.map(s=>`<option ${s===u.state?"selected":""}>${escapeHtml(s)}</option>`).join("");
+      state.onchange = ()=>{ DEV_DRAFT.utilities[idx].state = state.value; };
+      const tog = document.createElement("label"); tog.className="toggle";
+      const cb = document.createElement("input"); cb.type="checkbox"; cb.checked = !!u.prelimRequired;
+      cb.onchange = ()=>{ DEV_DRAFT.utilities[idx].prelimRequired = cb.checked; };
+      tog.appendChild(cb);
+      const tlabel = document.createElement("span"); tlabel.textContent = "Prelim req.";
+      tog.appendChild(tlabel);
+      row.appendChild(name); row.appendChild(state); row.appendChild(tog);
+      row.appendChild(mkBtn("✕","del",()=>{ DEV_DRAFT.utilities.splice(idx,1); render(); }));
+      wrap.appendChild(row);
+    });
+    const add = document.createElement("button");
+    add.className="add-row-btn"; add.textContent="+ Add utility";
+    add.onclick=()=>{ DEV_DRAFT.utilities.push({name:"",state:"",prelimRequired:false}); render(); };
+    wrap.appendChild(add);
+  }
+  render();
+  sec.appendChild(wrap);
+  return sec;
+}
+
+function auroraLossEditor(){
+  const sec = makeSection("Aurora Loss Settings (state · snow loss · total system loss)");
+  const wrap = document.createElement("div"); wrap.className="list-editor";
+  function render(){
+    wrap.innerHTML = "";
+    (DEV_DRAFT.auroraLoss||[]).forEach((r,idx)=>{
+      const row = document.createElement("div"); row.className="list-row";
+      const st = document.createElement("input"); st.type="text"; st.value=r.state; st.placeholder="State";
+      st.oninput = ()=>{ DEV_DRAFT.auroraLoss[idx].state = st.value; };
+      const sl = document.createElement("input"); sl.type="number"; sl.step="0.001"; sl.value=r.snowLoss; sl.placeholder="Snow Loss";
+      sl.oninput = ()=>{ DEV_DRAFT.auroraLoss[idx].snowLoss = Number(sl.value); };
+      const tl = document.createElement("input"); tl.type="number"; tl.step="0.001"; tl.value=r.totalSystemLoss; tl.placeholder="Total Loss";
+      tl.oninput = ()=>{ DEV_DRAFT.auroraLoss[idx].totalSystemLoss = Number(tl.value); };
+      row.appendChild(st); row.appendChild(sl); row.appendChild(tl);
+      row.appendChild(mkBtn("✕","del",()=>{ DEV_DRAFT.auroraLoss.splice(idx,1); render(); }));
+      wrap.appendChild(row);
+    });
+    const add = document.createElement("button");
+    add.className="add-row-btn"; add.textContent="+ Add row";
+    add.onclick=()=>{ DEV_DRAFT.auroraLoss.push({state:"",snowLoss:0,totalSystemLoss:0}); render(); };
+    wrap.appendChild(add);
+  }
+  render();
+  sec.appendChild(wrap);
+  return sec;
+}
+
+function failMessagesEditor(){
+  const sec = makeSection("QC Fail Reason Messages (text only — rule logic is in code)");
+  const wrap = document.createElement("div"); wrap.className="list-editor";
+  const labels = {
+    treeTrim:"Tree trim photos missing",
+    roof:"Roof work incomplete",
+    openCO:"Open change order",
+    onHold:"Project on hold",
+    hoa:"HOA not approved",
+    prelim:"Prelim blocker",
+    prodCO:"Production change order needed",
+    sizeCO:"System size change order needed",
+    carport:"Panels on carport",
+    overhang:"Panels on overhang",
+    townhome:"Townhome design violation",
+    ntp:"No NTP",
+    adminStip:"Admin stip",
+    welcomeStip:"Welcome call stip",
+    compStip:"Compliance stip",
+    shading:"Aurora shading inaccurate",
+    meterSpot:"Meter spot needed (use {status})",
+    ub:"Missing UB",
+    elecDisc:"Electrical upgrade discrepancy",
+    revInProgress:"Revision in progress (warning)"
+  };
+  Object.keys(labels).forEach(k=>{
+    const row = document.createElement("div"); row.className="list-row";
+    const lbl = document.createElement("div"); lbl.style.cssText="width:180px;font-size:11px;color:#374151;font-weight:600";
+    lbl.textContent = labels[k];
+    const inp = document.createElement("input"); inp.type="text"; inp.value=DEV_DRAFT.failMessages[k]||"";
+    inp.oninput = ()=>{ DEV_DRAFT.failMessages[k] = inp.value; };
+    row.appendChild(lbl); row.appendChild(inp);
+    wrap.appendChild(row);
+  });
+  sec.appendChild(wrap);
+  return sec;
+}
+
+function devSave(){
+  CONFIG = JSON.parse(JSON.stringify(DEV_DRAFT));
+  saveConfig();
+  populateDropdowns();
+  recomputeAll();
+  flash("Configuration saved.");
+  closeDevModal();
+}
+function devExport(){
+  download(JSON.stringify(DEV_DRAFT, null, 2), "qc_form_config.json", "application/json");
+}
+function devImport(file){
+  const r = new FileReader();
+  r.onload = ()=>{
+    try{
+      const obj = JSON.parse(r.result);
+      DEV_DRAFT = mergeConfig(DEFAULT_CONFIG, obj);
+      renderDevContent();
+      flash("Imported. Click Save Changes to apply.");
+    }catch(e){ alert("Invalid JSON: "+e.message); }
+  };
+  r.readAsText(file);
+}
+function devReset(){
+  if(!confirm("Reset configuration to baked-in defaults? This clears your local customizations.")) return;
+  localStorage.removeItem("qc_form_config");
+  CONFIG = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+  populateDropdowns();
+  recomputeAll();
+  renderDevContent();
+  flash("Reset to defaults.");
+}
+
+/* =========================================================
+   INIT
+   ========================================================= */
+function todayIso(){ const d=new Date(); return d.toISOString().slice(0,10); }
+function init(){
+  loadConfig();
+  populateDropdowns();
+  document.getElementById("qcDate").value = todayIso();
+
+  // events
+  document.querySelectorAll("[data-key]").forEach(el=>{
+    const evt = (el.tagName==="SELECT") ? "change" : (el.type==="checkbox" ? "change" : "input");
+    el.addEventListener(evt, recomputeAll);
+  });
+  document.querySelector('[data-key="state"]').addEventListener("change", onStateChange);
+  document.getElementById("utilityField").addEventListener("change", onUtilityChange);
+
+  // Toolbar buttons
+  document.getElementById("saveDraftBtn").onclick = saveDraft;
+  document.getElementById("exportFormBtn").onclick = exportFormJson;
+  document.getElementById("printBtn").onclick = ()=>window.print();
+  document.getElementById("clearFormBtn").onclick = ()=>{ if(confirm("Clear the entire form? (Developer config is not affected.)")) clearForm(); };
+
+  // Developer modal
+  document.getElementById("devLink").onclick = (e)=>{ e.preventDefault(); openDevModal(); };
+  document.getElementById("devCloseBtn").onclick = closeDevModal;
+  document.getElementById("devCloseBtn2").onclick = closeDevModal;
+  document.getElementById("pinSubmit").onclick = unlockDev;
+  document.getElementById("pinInput").addEventListener("keydown",e=>{ if(e.key==="Enter") unlockDev(); });
+  document.getElementById("devSaveBtn").onclick = devSave;
+  document.getElementById("devExportBtn").onclick = devExport;
+  document.getElementById("devResetBtn").onclick = devReset;
+  document.getElementById("devImportBtn").onclick = ()=>document.getElementById("devImportFile").click();
+  document.getElementById("devImportFile").onchange = (e)=>{ const f=e.target.files[0]; if(f) devImport(f); e.target.value=""; };
+
+  // Resume draft prompt
+  if(localStorage.getItem("qc_form_draft")) tryResumeDraft();
+
+  recomputeAll();
+}
+document.addEventListener("DOMContentLoaded", init);
+</script>
+</body>
+</html>
